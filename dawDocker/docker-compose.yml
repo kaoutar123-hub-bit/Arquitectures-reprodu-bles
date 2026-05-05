@@ -1,0 +1,41 @@
+services:
+  web:
+    build: .
+    image: php:8.3-apache
+    depends_on:
+      - mysql
+    ports:
+      - "8080:80"
+    volumes:
+      - ./mvc:/var/www/html
+    container_name: kaoutarweb
+    environment:
+      DB_HOST: "mysql"
+      DB_DB: "mvc"
+      DB_USER: "web"
+      DB_PASS: "1234"
+    networks:
+      - mired
+
+  mysql:
+    image: mysql:latest
+    restart: always
+    ports: 
+      - "3307:3306"
+    networks:
+      - mired
+    volumes:
+      - db-mysql:/var/lib/mysql
+      - ./sql/script.sql:/docker-entrypoint-initdb.d/script.sql
+    environment:
+      MYSQL_ROOT_PASSWORD: "1234"
+      MYSQL_DATABASE: "mvc"
+      MYSQL_USER: "web"
+      MYSQL_PASSWORD: "1234"
+    container_name: kaoutarmysql
+
+
+volumes:
+  db-mysql:
+networks:
+  mired:
